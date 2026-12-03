@@ -330,6 +330,7 @@ async def _start_gateway_start_control_socket(runner):
         from gateway.run_active_work_verb import active_work_verb
         from gateway.relay.link import relay_link_verb
         from gateway.cron_fire import FIRE_VERB, cron_fire_verb
+        from gateway.run_profile_routes_verb import reload_routes_verb
         from gateway.drain_control import RESTART_WAIT_REASON
         descriptor = runner.session_runtime_descriptor
 
@@ -411,6 +412,9 @@ async def _start_gateway_start_control_socket(runner):
                            # A plugin installed/enabled by another process loads now and re-wires the
                            # live adapters' handlers (#87770); tools/prompt still wait for the next session.
                            "reload-plugins": reload_plugins_verb(runner, _main_loop),
+                           # A `gateway.profile_routes` edit in config.yaml applies now, on the
+                           # loop, instead of restarting the gateway and dropping live sessions.
+                           "reload-routes": reload_routes_verb(runner, _main_loop),
                            # A platform saved by another process (dashboard, Desktop, `config set`)
                            # starts/restarts/stops now; the answer is each platform's live state.
                            "reconcile-platforms": reconcile_platforms_verb(runner, _main_loop),

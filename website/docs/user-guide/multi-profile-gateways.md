@@ -885,6 +885,15 @@ routed profile gets the full per-profile isolation described above (config,
 skills, memory, credentials, session namespace). Routing works on every
 platform adapter, not just Discord.
 
+A running gateway matches against the routes it booted with. To add a route
+without restarting it — and without interrupting the sessions it is serving —
+send the `reload-routes` control verb after the edit; it re-reads
+`gateway.profile_routes` and adopts the new list. A `config.yaml` that cannot be
+loaded keeps the routes already in service rather than falling back to no
+routes at all, and a route naming a profile this gateway does not serve is
+rejected at dispatch, so serving the profile (`rescan-profiles`) is still the
+step that makes it reachable.
+
 `user_id` is the **sender** of the inbound message, compared for exact equality. It is only
 as trustworthy as the adapter that reports it, so treat it as an authorization input only on
 platforms whose ingress authenticates the sender. Sender ids are also namespaced per tenant

@@ -596,6 +596,16 @@ def rescan_gateway_profiles(home: Path, *, timeout: float = 8.0) -> Optional[dic
     return query_gateway_control(home, "rescan-profiles", timeout=timeout)
 
 
+def request_reload_routes(home: Path, *, timeout: float = 8.0) -> Optional[dict[str, Any]]:
+    """Ask the gateway serving ``home`` to adopt a ``gateway.profile_routes`` edit now.
+
+    Returns its ``{"applied": bool, "changed": bool, "routes": N, ...}`` answer, or None when no
+    gateway answers / the gateway predates the verb — a caller that appended a route then keeps the
+    restart path it had before, and a restart reconciles the route all the same.
+    """
+    return query_gateway_control(home, "reload-routes", timeout=timeout)
+
+
 def request_unserve_profile(home: Path, name: str, *, follow: bool = False) -> Optional[dict[str, Any]]:
     """``follow`` reads the outcome of the in-flight unserve a ``pending`` answer named."""
     params = {"name": name, "follow": True} if follow else {"name": name}
